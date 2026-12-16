@@ -85,7 +85,6 @@ static bool cargarIndice(const string& ruta, string& error) {
 // 1.23)Trabajo de UN hilo: busca una palabra en el indice (solo lectura) y arma su mapa libro -> frecuencia.
 // Cada hilo escribe en su propio mapa, por eso no hace falta mutex.
 static void hiloPalabra(const string* palabra, unordered_map<int, int>* salida) {
-static void hiloPalabra(const string* palabra, unordered_map<int, int>* salida) {
     auto it = gIndice.palabras.find(*palabra);
     if (it == gIndice.palabras.end()) return;
     salida->reserve(it->second.size());
