@@ -4,6 +4,7 @@
 #include "../include/env.h"
 #include "../include/externo.h"            // llamadas a sistema a los programas de cada entrega
 #include "../include/juego.h"              // Entrega 3 - Problema 2 (submenu del juego)
+#include "../include/menu_entrega4.h"       // Entrega 4 - buscador, rendimiento y estadisticas
 
 #include <iostream>
 #include <limits>
@@ -127,13 +128,17 @@ void mostrarMenuPrincipalEntrega2(SesionUsuario& sesion, ListaUsuarios& listaUsu
         cout << "6) CONTEO SOBRE TEXTO\n";
         cout << "7) CONTEO SOBRE ARCHIVO\n";
         cout << "8) Crear indice invertido\n";
+        cout << "9) Buscador SistOpe\n";
+        cout << "10) Analisis de rendimiento del indice invertido\n";
+        cout << "11) Estadisticas del juego multiplayer\n";
+        cout << "12) Analisis de rendimiento de la cache\n";
         cout << "============================================================\n";
 
         // Captura la elección introducida.
         opcion = leerOpcion();
 
-        if (opcion < 0 || opcion > 8) {
-            cout << "Opcion invalida. Por favor seleccione una opcion valida (0-8).\n";
+        if (opcion < 0 || opcion > 12) {
+            cout << "Opcion invalida. Por favor seleccione una opcion valida (0-12).\n";
             continue;
         }
 
@@ -200,6 +205,24 @@ void mostrarMenuPrincipalEntrega2(SesionUsuario& sesion, ListaUsuarios& listaUsu
                 // igual que la opción 1 llama a admin_usuarios.exe. La lógica está en indice_invertido.cpp.  
                 llamarPrograma("INDEX_EXEC", "Entrega 3 - Indice invertido concurrente",
                                {string(sesion.usuario.username), string(sesion.perfil.nombre)});
+                break;
+
+            // ---------------- ENTREGA 4 ----------------
+            case 9:
+                // 1.1: Buscador SistOpe (BUSCADOR + CACHE + MOTOR; valida el indice antes).
+                menuBuscadorSistOpe(string(sesion.usuario.username), string(sesion.perfil.nombre));
+                break;
+            case 10:
+                // 2.A.1: analisis de rendimiento del indice invertido (coordinador + Python).
+                menuRendimientoIndice(string(sesion.usuario.username), string(sesion.perfil.nombre));
+                break;
+            case 11:
+                // 2.B.1: estadisticas del juego multiplayer (Python).
+                menuEstadisticasJuego();
+                break;
+            case 12:
+                // 1.17: grafico de tiempos de la cache (Python).
+                menuAnalisisBuscador();
                 break;
         }
     }

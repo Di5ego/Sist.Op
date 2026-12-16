@@ -30,17 +30,22 @@ int ejecutarProgramaExterno(const string& ejecutable, const vector<string>& argu
     for (const auto& a : argumentos) comando += " \"" + a + "\"";
     comando += "\"";
 #else
-    // sh: cada argumento entre comillas simples (escapando las comillas simples).
+    // 1.39) Cada argumento va entre comillas simples: espacios y caracteres como $ no los interpreta el shell.
+    // Una comilla simple dentro del argumento se escapa cerrando la comilla, agregando \' y volviendo a abrirla.
     auto entreComillas = [](const string& a) {
         string r = "'";
         for (char c : a) { if (c == '\'') r += "'\\''"; else r += c; }
         return r + "'";
     };
+    // 1.38) En Linux, sh busca comandos en el PATH y no en la carpeta actual. Un nombre sin '/' se convierte en ./nombre
+    // para que lo encuentre. Esto es lo que hacia fallar la opcion 2 (multi.exe) en Linux.
     string ruta = ejecutable.find('/') == string::npos ? "./" + ejecutable : ejecutable;
     string comando = entreComillas(ruta);
     for (const auto& a : argumentos) comando += " " + entreComillas(a);
 #endif
     cout << flush;                       // lo escrito antes debe aparecer antes que la salida del programa
+    // 1.40) system() crea un shell hijo que ejecuta el comando y ESPERA a que termine. WEXITSTATUS saca el codigo
+    // de salida del programa (0 = terminado bien).
     int r = system(comando.c_str());
     if (r == -1) return -1;
 #if defined(_WIN32)
@@ -54,15 +59,17 @@ int ejecutarProgramaExterno(const string& ejecutable, const vector<string>& argu
 // -------------------------------------------------------------------------------------------------------------------------------------------------
 
 int llamarPrograma(const string& variable, const string& descripcion, const vector<string>& argumentos) {
-    //1.2) LA LLAMADA A SISTEMA SE HACE DESDE EL MENU PRINCIPAL (menu.cpp) CON LA OPCION 8
-    // El NOMBRE del ejecutable sale de la variable de entorno (INDEX_EXEC en .env)
-    string ejecutable = recortar(obtenerVariableEntorno(variable)); //####################
+    // 1.35) Punto de entrada para TODOS los programas externos. Recibe el nombre de una variable del .env (no una ruta
+    // fija), comprueba que el ejecutable exista y lo ejecuta con system().
+    string ejecutable = recortar(obtenerVariableEntorno(variable)); // 1.36) recortar quita las comillas que pueda traer el valor del .env
     if (ejecutable.empty()) {
         cout << "\nError: la variable de entorno " << variable << " no esta definida "
              << "(debe indicar el ejecutable de " << descripcion << ").\n";
         return -1;
     }
     error_code ec;
+    // 1.37) Se comprueba ANTES de system(): si el programa no existe, sh devolveria un error poco claro.
+    // Se avisa al usuario y el menu sigue funcionando.
     if (!filesystem::exists(ejecutable, ec)) {
         cout << "\nError: no se encontro el programa '" << ejecutable << "' (" << descripcion
              << "). Compile el proyecto (make) y revise " << variable << " en el .env.\n";
@@ -70,7 +77,7 @@ int llamarPrograma(const string& variable, const string& descripcion, const vect
     }
     cout << "\n>> Llamada a sistema: " << ejecutable << " (" << descripcion << ")\n";
     // Antes de ejecutarlo se verifica que exista; si no, se informa sin cerrar el menú
-    int codigo = ejecutarProgramaExterno(ejecutable, argumentos);   //####################
+    int codigo = ejecutarProgramaExterno(ejecutable, argumentos);   // system() espera a que el programa termine
     if (codigo != 0) {
         cout << "\n<< " << ejecutable << " finalizo con codigo " << codigo << ".\n";
     } else {
