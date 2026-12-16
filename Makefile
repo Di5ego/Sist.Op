@@ -20,7 +20,8 @@ TARGET_ADMIN = admin_usuarios.exe
 # ---- Entrega 2: MENU PRINCIPAL (ampliado en la Entrega 3) ----
 SRCS_MAIN = src/main.cpp src/usuario.cpp src/perfil.cpp src/menu.cpp src/env.cpp src/cli.cpp \
             src/conteo.cpp src/utilidades.cpp src/externo.cpp \
-            src/juego_menu.cpp src/juego_config.cpp
+            src/juego_menu.cpp src/juego_config.cpp \
+            src/menu_entrega4.cpp src/buscador_config.cpp
 TARGET_MAIN = sistope.exe
 
 # ---- Entrega 2: Multiplicador de matrices ----
@@ -39,7 +40,22 @@ TARGET_SERVER = juego_server.exe
 SRCS_CLIENT = src/juego_cliente_main.cpp src/juego_cliente.cpp src/juego_config.cpp src/red.cpp src/env.cpp
 TARGET_CLIENT = juego_cliente.exe
 
-TARGETS = $(TARGET_ADMIN) $(TARGET_MAIN) $(TARGET_MULTI) $(TARGET_INDEX) $(TARGET_SERVER) $(TARGET_CLIENT)
+# ---- Entrega 4: buscador (BUSCADOR, CACHE y MOTOR DE BUSQUEDA) ----
+SRCS_BUSCADOR = src/buscador_main.cpp src/buscador_config.cpp src/red.cpp src/env.cpp
+TARGET_BUSCADOR = buscador.exe
+
+SRCS_CACHE = src/cache_servidor.cpp src/buscador_config.cpp src/red.cpp src/env.cpp
+TARGET_CACHE = cache_server.exe
+
+SRCS_MOTOR = src/motor_servidor.cpp src/buscador_config.cpp src/red.cpp src/env.cpp
+TARGET_MOTOR = motor_servidor.exe
+
+# ---- Entrega 4 - Parte A: coordinador del analisis de rendimiento ----
+SRCS_RENDIMIENTO = src/analisis_rendimiento.cpp src/env.cpp
+TARGET_RENDIMIENTO = analisis_rendimiento.exe
+
+TARGETS = $(TARGET_ADMIN) $(TARGET_MAIN) $(TARGET_MULTI) $(TARGET_INDEX) $(TARGET_SERVER) $(TARGET_CLIENT) \
+          $(TARGET_BUSCADOR) $(TARGET_CACHE) $(TARGET_MOTOR) $(TARGET_RENDIMIENTO)
 HEADERS = $(wildcard include/*.h)
 
 all: $(TARGETS)
@@ -61,6 +77,18 @@ $(TARGET_SERVER): $(SRCS_SERVER) $(HEADERS)
 
 $(TARGET_CLIENT): $(SRCS_CLIENT) $(HEADERS)
 	$(CXX) $(CXXFLAGS) $(SRCS_CLIENT) -o $@ $(LDLIBS)
+
+$(TARGET_BUSCADOR): $(SRCS_BUSCADOR) $(HEADERS)
+	$(CXX) $(CXXFLAGS) $(SRCS_BUSCADOR) -o $@ $(LDLIBS)
+
+$(TARGET_CACHE): $(SRCS_CACHE) $(HEADERS)
+	$(CXX) $(CXXFLAGS) $(SRCS_CACHE) -o $@ $(LDLIBS)
+
+$(TARGET_MOTOR): $(SRCS_MOTOR) $(HEADERS)
+	$(CXX) $(CXXFLAGS) $(SRCS_MOTOR) -o $@ $(LDLIBS)
+
+$(TARGET_RENDIMIENTO): $(SRCS_RENDIMIENTO) $(HEADERS)
+	$(CXX) $(CXXFLAGS) $(SRCS_RENDIMIENTO) -o $@ $(LDLIBS)
 
 clean:
 	rm -f $(TARGETS) src/*.o

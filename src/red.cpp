@@ -1,5 +1,7 @@
 // ============================================================================
-// ENTREGA 3 - PROBLEMA 2: implementacion de la capa de sockets (ver red.h)
+// Capa de sockets TCP compartida. La usa el juego (entrega 3) y el buscador,
+// la cache y el motor (entrega 4). Protocolo de texto: una linea por mensaje,
+// terminada en '\n'.
 // ============================================================================
 
 #include "../include/red.h"
@@ -35,6 +37,8 @@ void redFinalizar() {
 #endif
 }
 
+// Libera el socket (1.18 y 5.4). Se llama tambien cuando una conexion falla, para no
+// dejar recursos abiertos.
 void redCerrar(socket_t s) {
     if (s == SOCKET_INVALIDO) return;
 #if defined(_WIN32)
@@ -77,6 +81,11 @@ bool redEnviarLinea(socket_t s, const string& linea) {
     return true;
 }
 
+// Crea un servidor TCP en tres pasos: socket() crea el extremo de comunicacion,
+// bind() lo asocia al puerto y listen() lo deja esperando conexiones. Lo usan la
+// cache y el motor (1.3), y el servidor del juego.
+// SO_REUSEADDR permite reiniciar el programa aunque el puerto siga reservado.
+// INADDR_ANY acepta conexiones de cualquier interfaz.
 socket_t redCrearServidor(int puerto, string& error) {
     socket_t s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (s == SOCKET_INVALIDO) {
@@ -134,7 +143,7 @@ socket_t redConectar(const string& host, int puerto, string& error) {
 
     if (s == SOCKET_INVALIDO) {
         error = "no fue posible conectar con " + host + ":" + puertoStr +
-                " (" + redUltimoError() + "). Verifique que el servidor del juego este iniciado.";
+                " (" + redUltimoError() + "). Verifique que el servidor este iniciado.";
     }
     return s;
 }

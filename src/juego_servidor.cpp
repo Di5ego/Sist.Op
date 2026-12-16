@@ -602,7 +602,7 @@ void ServidorJuego::siguienteTurno() {
         difundir("TURNO Turno " + to_string(numeroTurno) + " -> Turno de jugador: " + j->nombre + " (" + e.nombre +
                  ", posicion " + to_string(e.posicion) + ")");
         // Solo el jugador con el turno recibe TU_TURNO. Los demás reciben TURNO.
-        enviar(j, "TU_TURNO Es su turno! Escriba LANZAR (o presione ENTER) para lanzar el dado de " +
+        enviar(j, "TU_TURNO Es su turno! Escriba LANZAR para lanzar el dado de " +
                   to_string(cfg.carasDado) + " caras." +
                   (cfg.segundosTurno > 0 ? " Tiene " + to_string(cfg.segundosTurno) + " s." : string("")));
         return;
